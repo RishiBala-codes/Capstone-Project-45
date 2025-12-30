@@ -12,6 +12,7 @@ import { AuthService } from '../auth.service';
   imports: [FormsModule, RouterLink],
 })
 export class RegisterComponent {
+  name = signal('');
   email = signal('');
   password = signal('');
   role = signal('user');
@@ -20,7 +21,7 @@ export class RegisterComponent {
   private router = inject(Router);
 
   register(): void {
-    this.authService.register({ email: this.email(), password: this.password(), role: this.role() }).subscribe(() => {
+    this.authService.register({ name: this.name(), email: this.email(), password: this.password(), role: this.role() }).subscribe(() => {
       this.router.navigate(['/']);
     });
   }

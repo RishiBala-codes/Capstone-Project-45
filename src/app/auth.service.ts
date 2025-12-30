@@ -1,12 +1,15 @@
 
-import { Injectable, signal } from '@angular/core';
-import { of } from 'rxjs';
-import { delay, tap } from 'rxjs/operators';
+import { Injectable, inject, signal } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
+import { tap, catchError, throwError } from 'rxjs';
+import { map } from 'rxjs/operators';
 
 @Injectable({
   providedIn: 'root',
 })
 export class AuthService {
+  private http = inject(HttpClient);
+  private apiUrl = 'http://localhost:3000/api';
   isLoggedIn = signal(false);
 
   constructor() {
@@ -14,19 +17,32 @@ export class AuthService {
     this.isLoggedIn.set(!!token);
   }
 
-  login(credentials: {email: string, password?: string, role?: string}) {
-    const dummyJwt = this.generateDummyJwt(credentials.email, credentials.role || 'staff');
-    return of(dummyJwt).pipe(
-      delay(1000),
-      tap((jwt) => {
-        localStorage.setItem('token', jwt);
+  login(credentials: {email: string, password: string}) {
+    return this.http.post<{token: string, user: any}>(`${this.apiUrl}/auth/login`, credentials).pipe(
+      tap((response) => {
+        localStorage.setItem('token', response.token);
         this.isLoggedIn.set(true);
+      }),
+      map(response => response.token),
+      catchError(error => {
+        console.error('Login error:', error);
+        return throwError(() => error);
       })
     );
   }
 
-  register(credentials: {email: string, password?: string, role?: string}) {
-    return this.login(credentials);
+  register(credentials: {name: string, email: string, password: string, role: string}) {
+    return this.http.post<{token: string, user: any}>(`${this.apiUrl}/auth/register`, credentials).pipe(
+      tap((response) => {
+        localStorage.setItem('token', response.token);
+        this.isLoggedIn.set(true);
+      }),
+      map(response => response.token),
+      catchError(error => {
+        console.error('Registration error:', error);
+        return throwError(() => error);
+      })
+    );
   }
 
   logout(): void {
@@ -51,10 +67,16 @@ export class AuthService {
     }
   }
 
-  private generateDummyJwt(email: string, role: string): string {
-    const header = btoa(JSON.stringify({ alg: 'HS256', typ: 'JWT' }));
-    const payload = btoa(JSON.stringify({ email, role }));
-    const signature = 'dummy-signature';
-    return `${header}.${payload}.${signature}`;
+  getUserId(): number | null {
+    const token = this.getToken();
+    if (!token) {
+      return null;
+    }
+    try {
+      const payload = JSON.parse(atob(token.split('.')[1]));
+      return payload.userId;
+    } catch (e) {
+      return null;
+    }
   }
 }

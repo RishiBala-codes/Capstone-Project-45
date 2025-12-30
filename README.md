@@ -1,4 +1,35 @@
-# Myapp
+# Digital Complaint Management & Grievance Portal
+
+A full-stack web application for managing complaints and grievances, built with Angular 16+ (frontend) and Node.js + TypeScript + Express + MySQL (backend).
+
+## Quick Start
+
+For detailed setup instructions, see **[docs/SETUP_GUIDE.md](docs/SETUP_GUIDE.md)**
+
+### Backend Setup
+```bash
+cd server
+npm install
+# Configure .env file (see docs/SETUP_GUIDE.md)
+npm run dev
+```
+
+### Frontend Setup
+```bash
+npm install
+npm start
+```
+
+## Documentation
+
+All project documentation is available in the **[docs/](docs/)** folder:
+
+- **[SETUP_GUIDE.md](docs/SETUP_GUIDE.md)** - Complete setup instructions
+- **[BACKEND_API_DOCUMENTATION.md](docs/BACKEND_API_DOCUMENTATION.md)** - API endpoint documentation
+- **[PROJECT_SUMMARY.md](docs/PROJECT_SUMMARY.md)** - Project overview and features
+- **[REQUIREMENTS_CHECKLIST.md](docs/REQUIREMENTS_CHECKLIST.md)** - Requirements fulfillment checklist
+
+---
 
 This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 21.0.2.
 

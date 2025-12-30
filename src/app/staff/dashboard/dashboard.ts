@@ -75,8 +75,7 @@ export class StaffDashboardComponent {
   public selectedComplaint = signal<any | null>(null);
 
   constructor() {
-    // Assuming the staff member's ID is 1 for now
-    this.complaints$ = this.staffService.getAssignedComplaints(1);
+    this.complaints$ = this.staffService.getAssignedComplaints();
   }
 
   updateStatus(complaintId: number, status: string) {
@@ -92,11 +91,9 @@ export class StaffDashboardComponent {
   }
 
   updateComplaint(complaintId: number, status: string, resolution: string) {
-    // In a real app, you'd also save the resolution notes
-    this.complaintsService.updateComplaintStatus(complaintId, status).subscribe(() => {
+    this.complaintsService.updateComplaintStatus(complaintId, status, resolution).subscribe(() => {
         this.clearSelection();
-        // Refresh the list
-        this.complaints$ = this.staffService.getAssignedComplaints(1);
+        this.complaints$ = this.staffService.getAssignedComplaints();
     });
   }
 }

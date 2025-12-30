@@ -1,24 +1,23 @@
 import { inject, Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { Observable, of } from 'rxjs';
+import { Observable } from 'rxjs';
 
 @Injectable({
   providedIn: 'root'
 })
 export class AdminService {
   private http = inject(HttpClient);
-  private apiUrl = 'api/admin';
+  private apiUrl = 'http://localhost:3000/api/admin';
 
   getStaff(): Observable<any[]> {
-    return of([
-      { id: 1, name: 'John Doe' },
-      { id: 2, name: 'Jane Smith' },
-    ]);
-    // return this.http.get<any[]>(`${this.apiUrl}/staff`);
+    return this.http.get<any[]>(`${this.apiUrl}/staff`);
   }
 
   assignComplaint(complaintId: number, staffId: number): Observable<any> {
-    return of({ message: 'Complaint assigned successfully' });
-    // return this.http.post(`${this.apiUrl}/complaints/assign`, { complaintId, staffId });
+    return this.http.post(`${this.apiUrl}/complaints/assign`, { complaintId, staffId });
+  }
+
+  getAnalytics(): Observable<any> {
+    return this.http.get<any>(`${this.apiUrl}/analytics`);
   }
 }

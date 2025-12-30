@@ -1,20 +1,28 @@
 import { inject, Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { Observable, of } from 'rxjs';
-import { map } from 'rxjs/operators';
+import { Observable } from 'rxjs';
+import { AuthService } from '../auth.service';
 
 @Injectable({
   providedIn: 'root'
 })
 export class StaffService {
   private http = inject(HttpClient);
-  private apiUrl = 'api/staff'; 
+  private authService = inject(AuthService);
+  private apiUrl = 'http://localhost:3000/api/staff';
 
-  getAssignedComplaints(staffId: number): Observable<any[]> {
-    // Mock data for now
-    return of([
-      { id: 1, title: 'Leaky Faucet', category: 'Plumbing', status: 'Assigned', createdAt: new Date() },
-    ]);
-    // return this.http.get<any[]>(`${this.apiUrl}/${staffId}/complaints`);
+  getAssignedComplaints(staffId?: number): Observable<any[]> {
+    const token = this.authService.getToken();
+    if (!token) {
+      throw new Error('Not authenticated');
+    }
+
+    try {
+      const payload = JSON.parse(atob(token.split('.')[1]));
+      const userId = staffId || payload.userId;
+      return this.http.get<any[]>(`${this.apiUrl}/${userId}/complaints`);
+    } catch (e) {
+      throw new Error('Invalid token');
+    }
   }
 }
