@@ -41,12 +41,21 @@ import { CommonModule } from '@angular/common';
         </table>
       </div>
 
+      @if (updateStatusMessage()) {
+        <div class="status-message" [class.success]="updateStatusMessage().includes('success')" [class.error]="updateStatusMessage().includes('Failed')">
+          {{ updateStatusMessage() }}
+        </div>
+      }
+
       @if (selectedComplaint(); as complaint) {
         <div class="complaint-details">
           <h3>Complaint Details</h3>
           <p><strong>Title:</strong> {{ complaint.title }}</p>
           <p><strong>Description:</strong> {{ complaint.description }}</p>
           <p><strong>Category:</strong> {{ complaint.category }}</p>
+          @if (complaint.priority) {
+            <p><strong>Priority:</strong> {{ complaint.priority }}</p>
+          }
           <div class="form-group">
             <label for="status">Status</label>
             <select id="status" [value]="complaint.status" #detailStatusSelect>
@@ -57,10 +66,12 @@ import { CommonModule } from '@angular/common';
           </div>
           <div class="form-group">
             <label for="notes">Resolution Notes</label>
-            <textarea id="notes" #notesTextarea></textarea>
+            <textarea id="notes" #notesTextarea [value]="complaint.resolution_notes || ''"></textarea>
           </div>
-          <button (click)="updateComplaint(complaint.id, detailStatusSelect.value, notesTextarea.value)">Update Complaint</button>
-          <button (click)="clearSelection()">Close</button>
+          <button (click)="updateComplaint(complaint.id, detailStatusSelect.value, notesTextarea.value)" [disabled]="isUpdating()">
+            {{ isUpdating() ? 'Updating...' : 'Update Complaint' }}
+          </button>
+          <button (click)="clearSelection()" [disabled]="isUpdating()">Close</button>
         </div>
       }
     </div>
@@ -73,27 +84,59 @@ export class StaffDashboardComponent {
   private staffService = inject(StaffService);
   private complaintsService = inject(ComplaintsService);
   public selectedComplaint = signal<any | null>(null);
+  public updateStatusMessage = signal('');
+  public isUpdating = signal(false);
 
   constructor() {
     this.complaints$ = this.staffService.getAssignedComplaints();
   }
 
   updateStatus(complaintId: number, status: string) {
-    this.complaintsService.updateComplaintStatus(complaintId, status).subscribe();
+    this.complaintsService.updateComplaintStatus(complaintId, status).subscribe({
+      next: () => {
+        this.updateStatusMessage.set('Status updated successfully!');
+        setTimeout(() => this.updateStatusMessage.set(''), 3000);
+        this.refreshComplaints();
+      },
+      error: (error) => {
+        this.updateStatusMessage.set(error.error?.error || 'Failed to update status');
+        setTimeout(() => this.updateStatusMessage.set(''), 5000);
+      }
+    });
   }
 
   selectComplaint(complaint: any) {
     this.selectedComplaint.set(complaint);
+    this.updateStatusMessage.set('');
   }
 
   clearSelection() {
     this.selectedComplaint.set(null);
+    this.updateStatusMessage.set('');
   }
 
   updateComplaint(complaintId: number, status: string, resolution: string) {
-    this.complaintsService.updateComplaintStatus(complaintId, status, resolution).subscribe(() => {
-        this.clearSelection();
-        this.complaints$ = this.staffService.getAssignedComplaints();
+    this.isUpdating.set(true);
+    this.updateStatusMessage.set('');
+    
+    this.complaintsService.updateComplaintStatus(complaintId, status, resolution).subscribe({
+      next: () => {
+        this.updateStatusMessage.set('Complaint updated successfully!');
+        this.isUpdating.set(false);
+        setTimeout(() => {
+          this.clearSelection();
+          this.refreshComplaints();
+        }, 1500);
+      },
+      error: (error) => {
+        this.updateStatusMessage.set(error.error?.error || 'Failed to update complaint. Please try again.');
+        this.isUpdating.set(false);
+        setTimeout(() => this.updateStatusMessage.set(''), 5000);
+      }
     });
+  }
+
+  private refreshComplaints() {
+    this.complaints$ = this.staffService.getAssignedComplaints();
   }
 }

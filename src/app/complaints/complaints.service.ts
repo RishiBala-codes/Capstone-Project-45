@@ -27,4 +27,11 @@ export class ComplaintsService {
   submitComplaint(complaintData: any): Observable<any> {
     return this.http.post<any>(`${this.apiUrl}/complaints`, complaintData);
   }
+
+  submitFeedback(complaintId: number, rating: number, feedbackText: string): Observable<any> {
+    return this.http.post<any>(`${this.apiUrl}/complaints/${complaintId}/feedback`, {
+      rating,
+      feedback_text: feedbackText
+    });
+  }
 }

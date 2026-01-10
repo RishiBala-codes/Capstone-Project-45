@@ -2,7 +2,7 @@ import { Request, Response, NextFunction } from 'express';
 import jwt from 'jsonwebtoken';
 import { JwtPayload } from '../types';
 
-// Extend Express Request to include user info
+
 declare global {
   namespace Express {
     interface Request {
@@ -46,4 +46,7 @@ export const authorize = (...roles: Array<'user' | 'staff' | 'admin'>) => {
     next();
   };
 };
+
+
+
 

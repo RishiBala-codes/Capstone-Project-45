@@ -15,9 +15,12 @@ export interface Complaint {
   title: string;
   description: string;
   category: string;
+  priority: 'Low' | 'Medium' | 'High' | 'Critical';
   status: 'Open' | 'Assigned' | 'In-progress' | 'Resolved';
   attachments: string | null;
   resolution_notes: string | null;
+  rating: number | null;
+  feedback_text: string | null;
   created_at: Date;
   updated_at: Date;
 }
@@ -45,12 +48,18 @@ export interface ComplaintCreateRequest {
   title: string;
   description: string;
   category: string;
+  priority?: 'Low' | 'Medium' | 'High' | 'Critical';
   attachments?: string;
 }
 
 export interface ComplaintUpdateRequest {
   status?: 'Open' | 'Assigned' | 'In-progress' | 'Resolved';
   resolution_notes?: string;
+}
+
+export interface FeedbackRequest {
+  rating: number;
+  feedback_text: string;
 }
 
 export interface AssignComplaintRequest {

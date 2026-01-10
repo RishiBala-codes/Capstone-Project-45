@@ -5,6 +5,7 @@
       <tr>
         <th>Title</th>
         <th>Category</th>
+        <th>Priority</th>
         <th>Status</th>
         <th>Date</th>
         <th>Action</th>
@@ -12,12 +13,19 @@
     </thead>
     <tbody>
       @for (complaint of complaints$ | async; track complaint.id) {
-        <tr>
+        <tr [class.high-priority-row]="complaint.priority === 'High' || complaint.priority === 'Critical'">
           <td>{{ complaint.title }}</td>
           <td>{{ complaint.category }}</td>
+          <td>
+            <span [class]="getPriorityClass(complaint.priority)" 
+                  [style.background-color]="getPriorityColor(complaint.priority)"
+                  style="padding: 4px 8px; border-radius: 4px; color: white; font-size: 12px; font-weight: bold;">
+              {{ complaint.priority }}
+            </span>
+          </td>
           <td [style.color]="getStatusColor(complaint.status)">{{ complaint.status }}</td>
-          <td>{{ complaint.createdAt | date: 'short' }}</td>
-          <td><button>View</button></td>
+          <td>{{ complaint.created_at | date: 'short' }}</td>
+          <td><a [routerLink]="['/complaints', complaint.id]"><button>View</button></a></td>
         </tr>
       }
     </tbody>

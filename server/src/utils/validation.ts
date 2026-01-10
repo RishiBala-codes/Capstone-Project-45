@@ -35,7 +35,13 @@ export const complaintValidation = [
   body('title').trim().notEmpty().withMessage('Title is required'),
   body('description').trim().notEmpty().withMessage('Description is required'),
   body('category').trim().notEmpty().withMessage('Category is required'),
+  body('priority').optional().isIn(['Low', 'Medium', 'High', 'Critical']).withMessage('Priority must be Low, Medium, High, or Critical'),
   body('attachments').optional().isString()
+];
+
+export const feedbackValidation = [
+  body('rating').isInt({ min: 1, max: 5 }).withMessage('Rating must be between 1 and 5'),
+  body('feedback_text').optional().trim()
 ];
 
 export const statusUpdateValidation = [

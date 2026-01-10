@@ -36,3 +36,6 @@ CREATE TABLE IF NOT EXISTS complaints (
   INDEX idx_category (category)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
+
+
+

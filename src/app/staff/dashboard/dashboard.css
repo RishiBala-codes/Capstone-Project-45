@@ -1,3 +1,11 @@
+.staff-dashboard-container {
+  padding: 20px;
+}
+
+.complaint-list {
+  margin-bottom: 30px;
+}
+
 table {
   width: 100%;
   border-collapse: collapse;
@@ -32,4 +40,68 @@ button {
     border: none;
     border-radius: 4px;
     cursor: pointer;
+}
+
+button:disabled {
+  background-color: #ccc;
+  cursor: not-allowed;
+}
+
+.complaint-details {
+  margin-top: 30px;
+  padding: 20px;
+  background-color: #f9f9f9;
+  border-radius: 8px;
+  box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+}
+
+.complaint-details h3 {
+  margin-top: 0;
+}
+
+.complaint-details p {
+  margin: 10px 0;
+}
+
+.form-group {
+  margin: 15px 0;
+}
+
+.form-group label {
+  display: block;
+  margin-bottom: 5px;
+  font-weight: bold;
+}
+
+.form-group select,
+.form-group textarea {
+  width: 100%;
+  padding: 8px;
+  border: 1px solid #ddd;
+  border-radius: 4px;
+  font-family: inherit;
+}
+
+.form-group textarea {
+  min-height: 100px;
+  resize: vertical;
+}
+
+.status-message {
+  padding: 12px;
+  margin: 15px 0;
+  border-radius: 4px;
+  font-weight: bold;
+}
+
+.status-message.success {
+  background-color: #d4edda;
+  color: #155724;
+  border: 1px solid #c3e6cb;
+}
+
+.status-message.error {
+  background-color: #f8d7da;
+  color: #721c24;
+  border: 1px solid #f5c6cb;
 }

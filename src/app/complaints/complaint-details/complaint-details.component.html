@@ -1,31 +1,95 @@
 <div class="complaint-form-container">
-  <h2>Submit a New Complaint</h2>
-  <form [formGroup]="complaintForm" (ngSubmit)="onSubmit()" class="complaint-form">
-    <div class="form-group">
-      <label for="title">Title</label>
-      <input id="title" formControlName="title" placeholder="Briefly describe the issue">
-    </div>
-    <div class="form-group">
-      <label for="description">Description</label>
-      <textarea id="description" formControlName="description" placeholder="Provide a detailed description"></textarea>
-    </div>
-    <div class="form-group">
-      <label for="category">Category</label>
-      <select id="category" formControlName="category">
-        <option value="" disabled>Select a category</option>
-        <option value="General">General</option>
-        <option value="Plumbing">Plumbing</option>
-        <option value="Electrical">Electrical</option>
-        <option value="Landscaping">Landscaping</option>
-      </select>
-    </div>
-    <div class="form-group">
-      <label for="attachment">Attachment</label>
-      <input id="attachment" type="file" (change)="onFileChange($event)">
-    </div>
-    <button type="submit" [disabled]="complaintForm.invalid">Submit Complaint</button>
-  </form>
-  @if (submissionStatus()) {
-    <div class="submission-status">{{ submissionStatus() }}</div>
+  @if (!isViewMode()) {
+    <h2>Submit a New Complaint</h2>
+    <form [formGroup]="complaintForm" (ngSubmit)="onSubmit()" class="complaint-form">
+      <div class="form-group">
+        <label for="title">Title</label>
+        <input id="title" formControlName="title" placeholder="Briefly describe the issue">
+      </div>
+      <div class="form-group">
+        <label for="description">Description</label>
+        <textarea id="description" formControlName="description" placeholder="Provide a detailed description"></textarea>
+      </div>
+      <div class="form-group">
+        <label for="category">Category</label>
+        <select id="category" formControlName="category">
+          <option value="" disabled>Select a category</option>
+          <option value="General">General</option>
+          <option value="Plumbing">Plumbing</option>
+          <option value="Electrical">Electrical</option>
+          <option value="Landscaping">Landscaping</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label for="priority">Priority</label>
+        <select id="priority" formControlName="priority">
+          <option value="Low">Low</option>
+          <option value="Medium" selected>Medium</option>
+          <option value="High">High</option>
+          <option value="Critical">Critical</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label for="attachment">Attachment</label>
+        <input id="attachment" type="file" (change)="onFileChange($event)">
+      </div>
+      <button type="submit" [disabled]="complaintForm.invalid">Submit Complaint</button>
+    </form>
+    @if (submissionStatus()) {
+      <div class="submission-status">{{ submissionStatus() }}</div>
+    }
+  } @else {
+    @if (complaint(); as comp) {
+      <h2>Complaint Details</h2>
+      <div class="complaint-details-view">
+        <div class="detail-row">
+          <strong>Title:</strong> {{ comp.title }}
+        </div>
+        <div class="detail-row">
+          <strong>Description:</strong> {{ comp.description }}
+        </div>
+        <div class="detail-row">
+          <strong>Category:</strong> {{ comp.category }}
+        </div>
+        <div class="detail-row">
+          <strong>Priority:</strong> 
+          <span [style.background-color]="getPriorityColor(comp.priority)"
+                style="padding: 4px 8px; border-radius: 4px; color: white; margin-left: 10px;">
+            {{ comp.priority }}
+          </span>
+        </div>
+        <div class="detail-row">
+          <strong>Status:</strong> 
+          <span [style.color]="getStatusColor(comp.status)">{{ comp.status }}</span>
+        </div>
+        @if (comp.staff_name) {
+          <div class="detail-row">
+            <strong>Assigned To:</strong> {{ comp.staff_name }}
+          </div>
+        }
+        @if (comp.resolution_notes) {
+          <div class="detail-row">
+            <strong>Resolution Notes:</strong> {{ comp.resolution_notes }}
+          </div>
+        }
+        @if (comp.rating) {
+          <div class="detail-row">
+            <strong>Rating:</strong> {{ comp.rating }}/5
+          </div>
+          @if (comp.feedback_text) {
+            <div class="detail-row">
+              <strong>Feedback:</strong> {{ comp.feedback_text }}
+            </div>
+          }
+        }
+        <div class="detail-row">
+          <strong>Created:</strong> {{ comp.created_at | date: 'short' }}
+        </div>
+      </div>
+      
+      @if (showFeedback() && comp.status === 'Resolved' && !comp.rating) {
+        <app-feedback [complaintId]="comp.id"></app-feedback>
+      }
+    }
   }
 </div>
